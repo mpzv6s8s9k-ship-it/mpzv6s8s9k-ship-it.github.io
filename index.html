@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鄱阳湖国家湿地公园 · 意象色彩库 v2.0</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #2c3e50;
+            --font-serif: 'Source Han Serif CN', '思源宋体', serif;
+            --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: var(--font-sans);
+            margin: 0;
+            padding: 160px 20px 100px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        h1 {
+            font-family: var(--font-serif);
+            font-weight: 400;
+            font-size: 2.4rem;
+            letter-spacing: 10px;
+            margin: 0;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: #bdc3c7;
+            margin-top: 15px;
+            letter-spacing: 4px;
+        }
+
+        .library-section {
+            width: 100%;
+            max-width: 1400px;
+            margin-bottom: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .section-header {
+            font-family: var(--font-serif);
+            font-size: 1.6rem;
+            margin-bottom: 50px;
+            width: 85%;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+
+        .section-header::before, .section-header::after {
+            content: ""; flex: 1; height: 1px; background: #f0f0f0;
+        }
+
+        .color-group-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 60px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .color-group { 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+        }
+
+        .group-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #bdc3c7;
+            margin-bottom: 25px;
+            letter-spacing: 5px;
+        }
+
+        .bars-wrapper { 
+            display: flex; 
+            gap: 4px; 
+            justify-content: center;
+        }
+
+        .color-bar {
+            width: 120px;
+            height: 300px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            display: flex;
+            justify-content: center;
+        }
+
+        .color-bar:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border-radius: 4px;
+        }
+
+        /* 悬浮预览图 */
+        .hover-preview {
+            position: absolute;
+            top: -140px;
+            width: 160px;
+            height: 100px;
+            background-size: cover;
+            background-position: center;
+            border: 4px solid white;
+            border-radius: 8px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px) scale(0.9);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .color-bar:hover .hover-preview {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .color-name {
+            writing-mode: vertical-rl;
+            font-family: var(--font-serif);
+            color: white;
+            font-size: 1.4rem;
+            padding-top: 45px;
+            letter-spacing: 12px;
+            pointer-events: none;
+        }
+
+        .color-bar.light-text .color-name { color: rgba(0,0,0,0.6); }
+
+        .color-data {
+            position: absolute;
+            bottom: 35px;
+            writing-mode: vertical-rl;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.7);
+            letter-spacing: 1.5px;
+            pointer-events: none;
+        }
+
+        .color-bar.light-text .color-data { color: rgba(0,0,0,0.4); }
+
+        /* 全屏放大弹窗 */
+        #image-modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(255,255,255,0.98);
+            backdrop-filter: blur(20px);
+            justify-content: center;
+            align-items: center;
+            cursor: zoom-out;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn { from {opacity: 0;} to {opacity: 1;} }
+
+        .modal-content {
+            max-width: 85%;
+            max-height: 75%;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.1);
+            border-radius: 4px;
+            object-fit: contain;
+        }
+
+        .modal-info {
+            position: absolute;
+            bottom: 50px;
+            text-align: center;
+            font-family: var(--font-serif);
+        }
+
+        .modal-info h3 { font-size: 2.2rem; margin: 0; letter-spacing: 8px; color: #2c3e50; }
+        .modal-info p { color: #95a5a6; margin-top: 20px; letter-spacing: 3px; font-size: 0.95rem; }
+
+        /* Toast 反馈 */
+        #toast {
+            visibility: hidden;
+            background-color: #2c3e50;
+            color: #fff;
+            padding: 14px 35px;
+            position: fixed;
+            z-index: 10000;
+            bottom: 50px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            letter-spacing: 1px;
+        }
+        #toast.show { visibility: visible; animation: slideupout 3s forwards; }
+        @keyframes slideupout {
+            0% { opacity: 0; transform: translateY(20px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>鄱阳湖国家湿地公园 · 品牌色彩库</h1>
+        <div class="subtitle">Updated Database based on Original Field Research</div>
+    </header>
+
+    <!-- 自然景观色彩子库 -->
+    <div class="library-section">
+        <div class="section-header">自然景观色彩子库</div>
+        <div id="nature-container" class="color-group-container"></div>
+    </div>
+
+    <!-- 人文景观色彩子库 -->
+    <div class="library-section">
+        <div class="section-header">人文景观色彩子库</div>
+        <div id="culture-container" class="color-group-container"></div>
+    </div>
+
+    <div id="image-modal" onclick="closeModal()">
+        <img class="modal-content" id="modal-img">
+        <div class="modal-info">
+            <h3 id="modal-title"></h3>
+            <p id="modal-desc">实景来源：鄱阳湖国家湿地公园景观系统</p>
+        </div>
+    </div>
+
+    <div id="toast">已成功复制色值</div>
+
+    <script>
+        // HSV 转 HEX 核心算法
+        function hsvToHex(h, s, v) {
+            s /= 100; v /= 100;
+            let i = Math.floor(h / 60);
+            let f = h / 60 - i;
+            let p = v * (1 - s);
+            let q = v * (1 - f * s);
+            let t = v * (1 - (1 - f) * s);
+            let r, g, b;
+            switch (i % 6) {
+                case 0: r = v, g = t, b = p; break;
+                case 1: r = q, g = v, b = p; break;
+                case 2: r = p, g = v, b = t; break;
+                case 3: r = p, g = q, b = v; break;
+                case 4: r = t, g = p, b = v; break;
+                case 5: r = v, g = p, b = q; break;
+            }
+            const toHex = x => Math.round(x * 255).toString(16).padStart(2, '0').toUpperCase();
+            return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+        }
+
+        function isLight(v, s) { return v > 85 && s < 25 || v > 90; }
+
+        /**
+         * 核心数据：已根据您的最新原始色彩图片更新
+         */
+        const data = {
+            nature: [
+                { label: "主体色", colors: [
+                    ["湿地绿", 86, 51, 72, "湿地绿.JPG"],
+                    ["烟波碧", 203, 43, 90, "烟波碧.jpg"],
+                    ["鄱阳湖蓝", 201, 59, 85, "鄱阳湖蓝.jpg"]
+                ]},
+                { label: "辅助色", colors: [
+                    ["浮萍翠", 122, 14, 82, "浮萍翠.jpg"],
+                    ["草原绿", 85, 59, 55, "草原绿.jpg"],
+                    ["滩涂棕", 27, 48, 73, "滩涂棕.jpg"]
+                ]},
+                { label: "点缀色", colors: [
+                    ["蓼子粉", 328, 39, 81, "蓼子粉.jpg"],
+                    ["落霞橙", 26, 69, 95, "落霞橙.jpg"],
+                    ["羽冠蓝", 201, 88, 73, "羽冠蓝.jpg"],
+                    ["鹭鸟朱", 10, 69, 72, "鹭鸟朱.jpg"],
+                    ["湖岛墨", 91, 37, 39, "湖岛墨.jpg"]
+                ]}
+            ],
+            culture: [
+                { label: "主体色", colors: [
+                    ["饶州墨", 240, 2, 24, "饶州墨.jpg"],
+                    ["帆影白", 140, 1, 90, "帆影白.jpg"]
+                ]},
+                { label: "辅助色", colors: [
+                    ["石碑青", 196, 16, 58, "石碑青.jpg"],
+                    ["渔舟赭", 9, 60, 63, "渔舟赭.jpg"],
+                    ["古镇棕", 42, 33, 68, "古镇棕.jpg"]
+                ]},
+                { label: "点缀色", colors: [
+                    ["富饶金", 45, 72, 75, "富饶金.jpg"],
+                    ["青花蓝", 209, 82, 64, "青花蓝.jpg"],
+                    ["庆典红", 4, 48, 37, "庆典红.jpg"],
+                    ["饶娥翠", 176, 46, 77, "饶娥翠.jpg"]
+                ]}
+            ]
+        };
+
+        function render(key, containerId) {
+            const container = document.getElementById(containerId);
+            data[key].forEach(group => {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = 'color-group';
+                groupDiv.innerHTML = `<div class="group-label">${group.label}</div>`;
+                
+                const wrapper = document.createElement('div');
+                wrapper.className = 'bars-wrapper';
+
+                group.colors.forEach(([name, h, s, v, img]) => {
+                    const hex = hsvToHex(h, s, v);
+                    const bar = document.createElement('div');
+                    bar.className = `color-bar ${isLight(v, s) ? 'light-text' : ''}`;
+                    bar.style.backgroundColor = hex;
+                    
+                    bar.innerHTML = `
+                        <div class="hover-preview" style="background-image: url('${img}')"></div>
+                        <div class="color-name">${name}</div>
+                        <div class="color-data">H${h} S${s} V${v}</div>
+                    `;
+                    
+                    bar.onclick = () => {
+                        openModal(img, name, hex);
+                        navigator.clipboard.writeText(hex);
+                    };
+
+                    wrapper.appendChild(bar);
+                });
+                groupDiv.appendChild(wrapper);
+                container.appendChild(groupDiv);
+            });
+        }
+
+        function openModal(imgSrc, title, hex) {
+            const modal = document.getElementById('image-modal');
+            const modalImg = document.getElementById('modal-img');
+            const modalTitle = document.getElementById('modal-title');
+            modalImg.src = imgSrc; 
+            modalTitle.innerText = title;
+            modal.style.display = 'flex';
+            showToast(`已成功获取色值：${hex}`);
+        }
+
+        function closeModal() {
+            document.getElementById('image-modal').style.display = 'none';
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg; t.className = 'show';
+            setTimeout(() => t.className = '', 3000);
+        }
+
+        render('nature', 'nature-container');
+        render('culture', 'culture-container');
+    </script>
+</body>
+</html>
